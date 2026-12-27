@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self' blob: data: https://*.scdn.co https://*.spotifycdn.com; connect-src 'self' https://accounts.spotify.com https://api.spotify.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f3efe6">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Música">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="preload" href="fuentes/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<title>Música</title>
+</head>
+<body>
+<!-- Íconos de línea de Calma -->
+<svg width="0" height="0" class="fuera" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8,5.5v13l10.5,-6.5z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path stroke-width="2" d="M8.5,5.5v13M15.5,5.5v13"/></symbol>
+  <symbol id="i-anterior" viewBox="0 0 24 24"><path d="M6.5,6v12M18,6v12l-9,-6z"/></symbol>
+  <symbol id="i-siguiente" viewBox="0 0 24 24"><path d="M17.5,6v12M6,6v12l9,-6z"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><path d="M4.5,10.5a6,6 0 1 0 12,0a6,6 0 1 0 -12,0M15,15l5.5,5.5"/></symbol>
+</svg>
+
+<main>
+  <h1>Música</h1>
+
+  <!-- Solo si Spotify volvió a otra ventana distinta de la app -->
+  <section id="v-codigo" hidden>
+    <p class="parrafo">Falta un paso: Spotify volvió a Safari y no a la app.</p>
+    <p class="parrafo">Copiá este código, abrí Música desde tu pantalla de inicio y pegalo ahí.</p>
+    <button class="boton" id="b-copiar" type="button">Copiar código</button>
+  </section>
+
+  <div id="v-app">
+    <section id="sonando" aria-label="Lo que suena">
+      <img id="caratula" alt="Carátula" hidden>
+      <h2 id="titulo">Nada sonando</h2>
+      <p id="artista"></p>
+      <p id="album"></p>
+
+      <div id="tiempo" hidden>
+        <div id="linea" role="slider" tabindex="0" aria-label="Línea de tiempo" aria-valuemin="0">
+          <div class="fina"></div><div class="gruesa" id="gruesa"></div><div class="punto" id="punto"></div>
+        </div>
+        <div class="tiempos"><span id="t-va">0:00</span><span id="t-dura">0:00</span></div>
+      </div>
+
+      <div id="controles" hidden>
+        <button class="lado" id="b-anterior" type="button" aria-label="Anterior"><svg><use href="#i-anterior"/></svg></button>
+        <button class="centro" id="b-play" type="button" aria-label="Reproducir"><svg><use id="u-play" href="#i-play"/></svg></button>
+        <button class="lado" id="b-siguiente" type="button" aria-label="Siguiente"><svg><use href="#i-siguiente"/></svg></button>
+      </div>
+
+      <div id="sin-aparato" hidden>
+        <p class="ayuda">Spotify está cerrado en el teléfono. Abrilo, dale play y volvé acá.</p>
+        <button class="boton" id="b-abrir" type="button">Abrir Spotify</button>
+      </div>
+    </section>
+
+    <section id="v-conectar" hidden>
+      <p class="ayuda" id="texto-conectar">Para ver y controlar lo que suena, Música necesita entrar a tu cuenta de Spotify una vez.</p>
+      <button class="boton" id="b-conectar" type="button">Conectar Spotify</button>
+      <form id="f-codigo" hidden>
+        <label class="ayuda" for="c-codigo">¿Spotify te dejó en Safari? Pegá acá el código:</label>
+        <div class="campo"><input id="c-codigo" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Código"></div>
+      </form>
+    </section>
+
+    <section id="v-buscar" hidden aria-label="Buscar">
+      <form id="f-buscar" role="search">
+        <div class="campo">
+          <svg aria-hidden="true"><use href="#i-buscar"/></svg>
+          <input id="c-buscar" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Canción o artista" aria-label="Canción o artista">
+        </div>
+      </form>
+      <p id="estado-buscar" role="status" hidden></p>
+      <div id="resultados"></div>
+    </section>
+
+    <section id="v-ajustes">
+      <h3>Ajustes de música</h3>
+      <button class="fila" id="a-instalar" type="button" hidden><span><b>Ponerla en tu inicio</b><i>En Safari: Compartir → Agregar a inicio</i></span></button>
+      <button class="fila" id="a-cuenta" type="button"><span><b>Cuenta de Spotify</b><i id="texto-cuenta">Sin conectar</i></span></button>
+      <button class="fila" id="a-caratula" type="button" role="switch" aria-checked="false"><span><b>Carátula</b><i id="texto-caratula">Sin carátula</i></span><em class="interruptor"></em></button>
+    </section>
+  </div>
+</main>
+
+<div id="nota" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
